@@ -2,7 +2,8 @@ import { useCallback, useEffect, useState } from 'react';
 import { Download, FileSpreadsheet } from 'lucide-react';
 import { api, API_BASE_URL, getErrorMessage } from '../../api/client';
 import { Course } from '../../types';
-import { LoadingScreen, PageHeader } from '../../components/ui/Common';
+import { LoadingScreen, PageHeader, StatusBadge } from '../../components/ui/Common';
+import { CustomSelect } from '../../components/ui/CustomSelect';
 import { useToast } from '../../context/ToastContext';
 
 const REPORT_TYPES = [
@@ -90,6 +91,8 @@ export function AdminReportsPage() {
     }
   };
 
+  const visibleColumns = (report?.columns || []).filter((col) => col.key !== 'leadCode');
+
   return (
     <div className="space-y-6">
       <PageHeader
@@ -99,13 +102,13 @@ export function AdminReportsPage() {
           <div className="flex items-center gap-2">
             <button
               onClick={() => exportFile('xlsx')}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-slate-200 bg-white text-xs font-semibold text-slate-700 hover:bg-slate-50"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] border border-white/[0.1] text-xs font-semibold text-slate-200 transition-colors"
             >
-              <FileSpreadsheet className="w-4 h-4 text-emerald-600" /> Export Excel
+              <FileSpreadsheet className="w-4 h-4 text-[#C6F432]" /> Export Excel
             </button>
             <button
               onClick={() => exportFile('pdf')}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800"
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#C6F432] hover:bg-[#d4ff4d] text-[#14181C] text-xs font-bold shadow-[0_6px_20px_rgba(198,244,50,0.25)] transition-colors"
             >
               <Download className="w-4 h-4" /> Export PDF
             </button>
@@ -113,30 +116,26 @@ export function AdminReportsPage() {
         }
       />
 
-      <div className="bg-white rounded-xl border border-slate-200 p-4 grid sm:grid-cols-2 lg:grid-cols-6 gap-3">
-        <select
+      <div className="dark-glass-card rounded-2xl p-4 grid sm:grid-cols-2 lg:grid-cols-6 gap-3">
+        <CustomSelect
+          className="lg:col-span-2"
           value={reportType}
-          onChange={(e) => setReportType(e.target.value)}
-          className="lg:col-span-2 rounded-lg border border-slate-300 px-3 py-2 text-sm bg-white font-medium"
-        >
-          {REPORT_TYPES.map((r) => (
-            <option key={r.key} value={r.key}>
-              {r.label}
-            </option>
-          ))}
-        </select>
+          onChange={setReportType}
+          buttonClassName="font-medium"
+          options={REPORT_TYPES.map((r) => ({ value: r.key, label: r.label }))}
+        />
 
-        <select
+        <CustomSelect
           value={preset}
-          onChange={(e) => setPreset(e.target.value)}
-          className="rounded-lg border border-slate-300 px-3 py-2 text-sm bg-white"
-        >
-          <option value="">All Time / Custom</option>
-          <option value="today">Today</option>
-          <option value="yesterday">Yesterday</option>
-          <option value="week">This Week</option>
-          <option value="month">This Month</option>
-        </select>
+          onChange={setPreset}
+          options={[
+            { value: '', label: 'All Time / Custom' },
+            { value: 'today', label: 'Today' },
+            { value: 'yesterday', label: 'Yesterday' },
+            { value: 'week', label: 'This Week' },
+            { value: 'month', label: 'This Month' },
+          ]}
+        />
 
         <input
           type="date"
@@ -145,66 +144,107 @@ export function AdminReportsPage() {
             setPreset('');
             setStartDate(e.target.value);
           }}
-          className="rounded-lg border border-slate-300 px-3 py-2 text-sm"
+          className="rounded-xl border border-slate-300 px-3 py-2 text-sm"
         />
 
-        <select
+        <CustomSelect
           value={courseId}
-          onChange={(e) => setCourseId(e.target.value)}
-          className="rounded-lg border border-slate-300 px-3 py-2 text-sm bg-white"
-        >
-          <option value="">All Courses</option>
-          {courses.map((c) => (
-            <option key={c.id} value={c.id}>{c.name}</option>
-          ))}
-        </select>
+          onChange={setCourseId}
+          options={[
+            { value: '', label: 'All Courses' },
+            ...courses.map((c) => ({ value: c.id, label: c.name })),
+          ]}
+        />
 
-        <select
+        <CustomSelect
           value={trainerId}
-          onChange={(e) => setTrainerId(e.target.value)}
-          className="rounded-lg border border-slate-300 px-3 py-2 text-sm bg-white"
-        >
-          <option value="">All Trainers</option>
-          {trainers.map((t) => (
-            <option key={t.id} value={t.id}>{t.name}</option>
-          ))}
-        </select>
+          onChange={setTrainerId}
+          options={[
+            { value: '', label: 'All Trainers' },
+            ...trainers.map((t) => ({ value: t.id, label: t.name })),
+          ]}
+        />
       </div>
 
       {loading ? (
         <LoadingScreen />
       ) : (
-        <div className="bg-white rounded-xl border border-slate-200 shadow-xs overflow-hidden">
-          <div className="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
-            <h3 className="text-sm font-semibold text-slate-900">{report?.title}</h3>
-            <span className="text-xs text-slate-500">{report?.rows.length || 0} records</span>
+        <div className="dark-glass-card rounded-2xl overflow-hidden">
+          <div className="px-5 py-4 border-b border-white/[0.08] flex items-center justify-between">
+            <div className="flex items-center gap-2">
+              <span className="w-2 h-2 rounded-full bg-[#C6F432] shadow-[0_0_8px_#C6F432]" />
+              <h3 className="text-sm font-semibold text-slate-900">{report?.title}</h3>
+            </div>
+            <span className="px-2.5 py-0.5 rounded-full bg-[#C6F432]/12 border border-[#C6F432]/25 text-[#C6F432] text-[11px] font-semibold">
+              {report?.rows.length || 0} records
+            </span>
           </div>
           <div className="overflow-x-auto">
             <table className="w-full text-sm text-left">
-              <thead className="bg-slate-50 text-slate-500 text-xs uppercase">
+              <thead className="text-[11px] uppercase tracking-wider">
                 <tr>
-                  {report?.columns.map((col) => (
-                    <th key={col.key} className="px-5 py-3">
+                  {visibleColumns.map((col) => (
+                    <th key={col.key} className="px-4 py-3.5 whitespace-nowrap">
                       {col.header}
                     </th>
                   ))}
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody className="divide-y divide-white/[0.06]">
                 {!report?.rows.length ? (
                   <tr>
-                    <td colSpan={report?.columns.length || 1} className="px-6 py-10 text-center text-slate-400">
+                    <td colSpan={visibleColumns.length || 1} className="px-6 py-10 text-center text-slate-400">
                       No matching records found for selected filters.
                     </td>
                   </tr>
                 ) : (
                   report.rows.map((row, idx) => (
-                    <tr key={idx} className="hover:bg-slate-50/60">
-                      {report.columns.map((col) => (
-                        <td key={col.key} className="px-5 py-3 text-slate-700">
-                          {String(row[col.key] ?? '-')}
-                        </td>
-                      ))}
+                    <tr key={idx} className="transition-colors">
+                      {visibleColumns.map((col) => {
+                        const raw = row[col.key];
+                        const val = raw === null || raw === undefined || raw === '' ? '-' : String(raw);
+                        const k = col.key.toLowerCase();
+
+                        if ((k === 'status' || k === 'emailstatus') && val !== '-') {
+                          return (
+                            <td key={col.key} className="px-4 py-3.5">
+                              <StatusBadge status={val} />
+                            </td>
+                          );
+                        }
+
+                        if (k.includes('code') || k.endsWith('id')) {
+                          return (
+                            <td key={col.key} className="px-4 py-3.5 whitespace-nowrap font-mono text-xs font-semibold text-[#C6F432]">
+                              {val}
+                            </td>
+                          );
+                        }
+
+                        if (k === 'source' && val !== '-') {
+                          return (
+                            <td key={col.key} className="px-4 py-3.5">
+                              <span className="inline-flex items-center whitespace-nowrap px-2.5 py-0.5 rounded-md text-[11px] font-medium bg-white/[0.05] border border-white/[0.08] text-slate-300">
+                                {val}
+                              </span>
+                            </td>
+                          );
+                        }
+
+                        if (k.includes('date') || k.includes('created')) {
+                          return (
+                            <td key={col.key} className="px-4 py-3.5 whitespace-nowrap text-xs text-slate-500">
+                              {val}
+                            </td>
+                          );
+                        }
+
+                        return (
+                          <td key={col.key} className="px-4 py-3.5 text-[13px] text-slate-800">
+                            {val}
+                          </td>
+                        );
+                      })}
                     </tr>
                   ))
                 )}

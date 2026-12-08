@@ -24,7 +24,9 @@ api.interceptors.request.use((config) => {
 api.interceptors.response.use(
   (response) => response,
   (error) => {
-    if (error.response?.status === 401) {
+    const reqUrl = String(error.config?.url || '');
+    const isRazorpayEndpoint = reqUrl.includes('/create-order') || reqUrl.includes('/verify-payment');
+    if (error.response?.status === 401 && !isRazorpayEndpoint) {
       localStorage.removeItem('senseapp_token');
       localStorage.removeItem('senseapp_user');
       if (

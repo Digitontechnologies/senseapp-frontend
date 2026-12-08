@@ -34,9 +34,13 @@ export function StudentRegistrationPage() {
   const [errorMsg, setErrorMsg] = useState('');
   const [courses, setCourses] = useState<Course[]>([]);
   const [photo, setPhoto] = useState<File | null>(null);
-  const [submitted, setSubmitted] = useState<{ registrationCode: string; fullName: string; courseName: string } | null>(
-    null
-  );
+  const [submitted, setSubmitted] = useState<{
+    registrationCode: string;
+    fullName: string;
+    courseName: string;
+    paymentLink?: string;
+  } | null>(null);
+  const [deferredPayment, setDeferredPayment] = useState(false);
 
   const {
     register,
@@ -70,8 +74,8 @@ export function StudentRegistrationPage() {
       const res = await api.post(`/public/registration/${token}`, formData, {
         headers: { 'Content-Type': 'multipart/form-data' },
       });
-      setSubmitted(res.data.registration);
-      showSuccess('Registration submitted successfully!');
+      setSubmitted({ ...res.data.registration, paymentLink: res.data.paymentLink });
+      showSuccess('Registration submitted! Payment link sent to your email.');
     } catch (err) {
       showError(getErrorMessage(err, 'Failed to submit registration'));
     }
@@ -98,15 +102,50 @@ export function StudentRegistrationPage() {
           <CheckCircle2 className="w-12 h-12 text-emerald-600 mx-auto" />
           <h2 className="text-xl font-bold text-slate-900">Registration Submitted!</h2>
           <p className="text-sm text-slate-600">
-            Thank you, <strong>{submitted.fullName}</strong>. Your registration for <strong>{submitted.courseName}</strong> is
-            now pending Admin approval.
+            Thank you, <strong>{submitted.fullName}</strong>. Your registration for <strong>{submitted.courseName}</strong> has been submitted.
           </p>
           <div className="bg-slate-50 border border-slate-200 rounded-xl p-3 text-sm">
             Registration ID: <strong className="font-mono text-blue-700">{submitted.registrationCode}</strong>
           </div>
-          <p className="text-xs text-slate-500">
-            Once approved, you will receive your official Internship Offer Letter via email.
-          </p>
+          {deferredPayment ? (
+            <div className="space-y-3 pt-1">
+              <div className="rounded-xl bg-amber-50 border border-amber-200 p-3.5 text-xs text-amber-800">
+                No worries! Your registration is saved and your payment link has been sent to your email. You can pay anytime using that link to confirm your seat.
+              </div>
+              {submitted.paymentLink && (
+                <button
+                  type="button"
+                  onClick={() => setDeferredPayment(false)}
+                  className="text-xs font-semibold text-slate-600 hover:text-slate-900 underline"
+                >
+                  Back to Payment Options
+                </button>
+              )}
+            </div>
+          ) : (
+            <>
+              <div className="flex flex-col sm:flex-row gap-2.5">
+                {submitted.paymentLink && (
+                  <a
+                    href={submitted.paymentLink}
+                    className="flex-1 inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-[#C6F432] text-sm font-bold transition-colors"
+                  >
+                    Pay Online Now
+                  </a>
+                )}
+                <button
+                  type="button"
+                  onClick={() => setDeferredPayment(true)}
+                  className="flex-1 inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-sm font-semibold transition-colors"
+                >
+                  Pay Later
+                </button>
+              </div>
+              <p className="text-xs text-slate-500">
+                We have also emailed your payment link. Once payment is completed, your seat will be confirmed and your official Offer Letter PDF will be emailed automatically.
+              </p>
+            </>
+          )}
         </div>
       </div>
     );

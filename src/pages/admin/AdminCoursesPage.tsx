@@ -135,7 +135,7 @@ export function AdminCoursesPage() {
         action={
           <button
             onClick={openCreate}
-            className="inline-flex items-center gap-2 bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium px-4 py-2 rounded-lg"
+            className="inline-flex items-center gap-2 bg-[#C6F432] hover:bg-[#d4ff4d] text-[#14181C] text-xs font-bold px-4 py-2.5 rounded-xl shadow-[0_6px_20px_rgba(198,244,50,0.25)] transition-colors"
           >
             <Plus className="w-4 h-4" /> Add Course
           </button>
@@ -144,51 +144,69 @@ export function AdminCoursesPage() {
 
       <div className="grid md:grid-cols-2 gap-5">
         {courses.map((c) => (
-          <div key={c.id} className="bg-white rounded-xl border border-slate-200 p-6 shadow-xs space-y-4">
-            <div className="flex items-start justify-between">
+          <div key={c.id} className="dark-glass-card relative overflow-hidden rounded-[20px] p-5 sm:p-6 space-y-4">
+            <div className="flex items-start justify-between gap-3">
               <div>
-                <span className="font-mono text-xs font-semibold text-blue-700">{c.code}</span>
-                <h3 className="text-lg font-bold text-slate-900 mt-0.5">{c.name}</h3>
+                <div className="inline-flex items-center gap-1.5 font-mono text-[10px] font-bold uppercase tracking-[0.12em] text-[#C6F432] mb-1">
+                  <span className="w-1.5 h-1.5 rounded-full bg-[#C6F432]" />
+                  <span>{c.code}</span>
+                </div>
+                <h3 className="text-lg font-bold text-slate-900 tracking-tight">{c.name}</h3>
               </div>
               <StatusBadge status={c.isActive ? 'ACTIVE' : 'CANCELLED'} />
             </div>
 
-            <p className="text-sm text-slate-600 leading-relaxed">{c.description}</p>
+            <p className="text-xs sm:text-sm text-slate-500 leading-relaxed">{c.description}</p>
 
-            <div className="flex items-center justify-between bg-slate-50 rounded-lg px-4 py-3 border border-slate-100 text-sm">
-              <div>
-                <span className="text-slate-500">Current Fee:</span>{' '}
-                <strong className="text-slate-900">₹{c.currentFee.toLocaleString('en-IN')}</strong>
+            {/* Key-Value Specifications Table */}
+            <div className="rounded-xl border border-white/[0.08] overflow-hidden divide-y divide-white/[0.06]">
+              <div className="grid grid-cols-[135px_1fr] sm:grid-cols-[155px_1fr]">
+                <div className="px-4 py-2.5 bg-white/[0.025] text-[11px] font-semibold uppercase tracking-wider text-[#8A949E] flex items-center">
+                  Current Fee
+                </div>
+                <div className="px-4 py-2.5 text-[13px] font-bold text-[#C6F432]">
+                  ₹{c.currentFee.toLocaleString('en-IN')}
+                </div>
               </div>
-              <div className="text-xs text-slate-500">
-                {c.durationDays} Days • {c.trainingMode} ({c.platform})
+
+              <div className="grid grid-cols-[135px_1fr] sm:grid-cols-[155px_1fr]">
+                <div className="px-4 py-2.5 bg-white/[0.025] text-[11px] font-semibold uppercase tracking-wider text-[#8A949E] flex items-center">
+                  Duration &amp; Mode
+                </div>
+                <div className="px-4 py-2.5 text-[13px] font-medium text-slate-800">
+                  {c.durationDays} Days • {c.trainingMode} ({c.platform})
+                </div>
+              </div>
+
+              <div className="grid grid-cols-[135px_1fr] sm:grid-cols-[155px_1fr]">
+                <div className="px-4 py-2.5 bg-white/[0.025] text-[11px] font-semibold uppercase tracking-wider text-[#8A949E] flex items-center">
+                  Pipeline
+                </div>
+                <div className="px-4 py-2.5 text-[13px] font-semibold text-slate-900">
+                  {c._count?.leads || 0} Leads • {c._count?.registrations || 0} Regs • {c._count?.students || 0} Students
+                </div>
               </div>
             </div>
 
-            <div className="flex items-center justify-between pt-2 border-t border-slate-100 text-xs">
-              <div className="text-slate-500">
-                {c._count?.leads || 0} Leads • {c._count?.registrations || 0} Regs • {c._count?.students || 0} Students
-              </div>
-              <div className="space-x-2">
-                <button
-                  onClick={() => openHistory(c)}
-                  className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-slate-200 hover:bg-slate-50"
-                >
-                  <History className="w-3.5 h-3.5" /> Fee History
-                </button>
-                <button
-                  onClick={() => openEdit(c)}
-                  className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-slate-200 hover:bg-slate-50"
-                >
-                  <Edit2 className="w-3.5 h-3.5" /> Edit
-                </button>
-                <button
-                  onClick={() => toggleCourse(c.id)}
-                  className="px-2.5 py-1.5 rounded-lg border border-slate-200 hover:bg-slate-50"
-                >
-                  {c.isActive ? 'Deactivate' : 'Activate'}
-                </button>
-              </div>
+            <div className="flex flex-wrap items-center justify-end gap-2 pt-1">
+              <button
+                onClick={() => openHistory(c)}
+                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white/[0.06] hover:bg-white/[0.12] border border-white/[0.1] text-xs font-medium text-slate-200 transition-colors"
+              >
+                <History className="w-3.5 h-3.5" /> Fee History
+              </button>
+              <button
+                onClick={() => openEdit(c)}
+                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white/[0.06] hover:bg-white/[0.12] border border-white/[0.1] text-xs font-medium text-slate-200 transition-colors"
+              >
+                <Edit2 className="w-3.5 h-3.5" /> Edit
+              </button>
+              <button
+                onClick={() => toggleCourse(c.id)}
+                className="px-3.5 py-1.5 rounded-full bg-white/[0.04] hover:bg-white/[0.1] border border-white/[0.1] text-xs font-medium text-slate-400 hover:text-slate-200 transition-colors"
+              >
+                {c.isActive ? 'Deactivate' : 'Activate'}
+              </button>
             </div>
           </div>
         ))}
@@ -253,7 +271,10 @@ export function AdminCoursesPage() {
             <button type="button" onClick={() => setModalOpen(false)} className="px-4 py-2 rounded-lg border border-slate-200 text-sm">
               Cancel
             </button>
-            <button type="submit" className="px-4 py-2 rounded-lg bg-blue-600 text-white text-sm font-medium">
+            <button
+              type="submit"
+              className="px-4 py-2 rounded-xl bg-[#C6F432] hover:bg-[#d4ff4d] text-[#14181C] text-xs font-bold transition-colors"
+            >
               {editing ? 'Save Changes' : 'Create Course'}
             </button>
           </div>

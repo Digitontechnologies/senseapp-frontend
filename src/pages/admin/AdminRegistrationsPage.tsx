@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Download, RefreshCw, Mail, CheckCircle2, XCircle, Eye } from 'lucide-react';
+import { Download, RefreshCw, Mail, CheckCircle2, XCircle, Eye, Trash2 } from 'lucide-react';
 import { api, API_BASE_URL, getErrorMessage, resolveAssetUrl } from '../../api/client';
 import { LoadingScreen, Modal, PageHeader, StatusBadge } from '../../components/ui/Common';
 import { useToast } from '../../context/ToastContext';
@@ -27,6 +27,10 @@ interface RegistrationItem {
     emailStatus: string;
     emailError?: string | null;
   } | null;
+  payment?: {
+    id: string;
+    status: string;
+  } | null;
 }
 
 export function AdminRegistrationsPage() {
@@ -37,6 +41,8 @@ export function AdminRegistrationsPage() {
   const [startDate, setStartDate] = useState('');
   const [reviewNotes, setReviewNotes] = useState('');
   const [processing, setProcessing] = useState(false);
+  const [deleteTarget, setDeleteTarget] = useState<RegistrationItem | null>(null);
+  const [deleting, setDeleting] = useState(false);
 
   const load = useCallback(
     async (silent = false) => {
@@ -59,6 +65,21 @@ export function AdminRegistrationsPage() {
 
   const silentRefresh = useCallback(() => load(true), [load]);
   useAutoRefresh(silentRefresh, 10000);
+
+  const handleDeleteRegistration = async () => {
+    if (!deleteTarget) return;
+    setDeleting(true);
+    try {
+      await api.delete(`/registrations/${deleteTarget.id}`);
+      showSuccess(`Registration for "${deleteTarget.fullName}" deleted`);
+      setDeleteTarget(null);
+      load(true);
+    } catch (err) {
+      showError(getErrorMessage(err));
+    } finally {
+      setDeleting(false);
+    }
+  };
 
   const handleReview = async (decision: 'APPROVED' | 'REJECTED' | 'MORE_INFO_REQUIRED') => {
     if (!selected) return;
@@ -123,20 +144,20 @@ export function AdminRegistrationsPage() {
         subtitle="Review student registrations, approve enrollments, and manage automated PDF Offer Letters."
       />
 
-      <div className="bg-white rounded-xl border border-slate-200 shadow-xs overflow-hidden">
+      <div className="dark-glass-card rounded-2xl overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-sm text-left">
-            <thead className="bg-slate-50 text-slate-500 text-xs uppercase">
+            <thead className="text-[11px] uppercase tracking-wider">
               <tr>
-                <th className="px-5 py-3">Reg ID</th>
-                <th className="px-5 py-3">Student</th>
-                <th className="px-5 py-3">Course & Fee</th>
-                <th className="px-5 py-3">Status</th>
-                <th className="px-5 py-3">Offer Letter</th>
-                <th className="px-5 py-3 text-right">Actions</th>
+                <th className="px-4 py-3.5 whitespace-nowrap">Student</th>
+                <th className="px-4 py-3.5 whitespace-nowrap">Course &amp; Fee</th>
+                <th className="px-4 py-3.5 whitespace-nowrap">Status</th>
+                <th className="px-4 py-3.5 whitespace-nowrap">Payment Status</th>
+                <th className="px-4 py-3.5 whitespace-nowrap">Offer Letter</th>
+                <th className="px-4 py-3.5 text-right whitespace-nowrap">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100">
+            <tbody className="divide-y divide-white/[0.06]">
               {registrations.length === 0 ? (
                 <tr>
                   <td colSpan={6} className="px-6 py-10 text-center text-slate-400">
@@ -144,67 +165,89 @@ export function AdminRegistrationsPage() {
                   </td>
                 </tr>
               ) : (
-                registrations.map((reg) => (
-                  <tr key={reg.id} className="hover:bg-slate-50/60">
-                    <td className="px-5 py-3.5 font-mono text-xs font-semibold text-blue-700">{reg.registrationCode}</td>
-                    <td className="px-5 py-3.5">
-                      <div className="font-medium text-slate-900">{reg.fullName}</div>
-                      <div className="text-xs text-slate-500">
-                        {reg.email} • {reg.phone}
-                      </div>
-                    </td>
-                    <td className="px-5 py-3.5">
-                      <div className="text-slate-800">{reg.course.name}</div>
-                      <div className="text-xs text-slate-500">Fee Snapshot: ₹{reg.feeSnapshot.toLocaleString('en-IN')}</div>
-                    </td>
-                    <td className="px-5 py-3.5">
-                      <StatusBadge status={reg.status} />
-                    </td>
-                    <td className="px-5 py-3.5">
-                      {reg.offerLetter ? (
-                        <div className="space-y-1">
-                          <div className="font-mono text-xs font-semibold text-slate-700">{reg.offerLetter.offerCode}</div>
-                          <StatusBadge status={reg.offerLetter.emailStatus} />
+                registrations.map((reg) => {
+                  const initials = (reg.fullName || 'ST')
+                    .split(' ')
+                    .map((n) => n[0])
+                    .join('')
+                    .slice(0, 2)
+                    .toUpperCase();
+
+                  return (
+                    <tr key={reg.id} className="transition-colors">
+                      <td className="px-4 py-3.5">
+                        <div className="flex items-center gap-3">
+                          <span className="w-8 h-8 rounded-full bg-[#C6F432] text-[#14181C] font-bold text-[11px] flex items-center justify-center shrink-0">
+                            {initials}
+                          </span>
+                          <div className="min-w-0">
+                            <div className="font-semibold text-[13px] text-slate-900 truncate">{reg.fullName}</div>
+                            <div className="text-xs text-slate-500 truncate">
+                              {reg.email} • {reg.phone}
+                            </div>
+                          </div>
                         </div>
-                      ) : (
-                        <span className="text-xs text-slate-400">Not Issued</span>
-                      )}
-                    </td>
-                    <td className="px-5 py-3.5 text-right space-x-1.5 whitespace-nowrap">
-                      <button
-                        onClick={() => setSelected(reg)}
-                        className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs font-medium hover:bg-slate-100"
-                      >
-                        <Eye className="w-3.5 h-3.5" /> Review
-                      </button>
-                      {reg.offerLetter && (
-                        <>
-                          <button
-                            onClick={() => downloadOfferLetter(reg.offerLetter!.id, reg.offerLetter!.offerCode)}
-                            title="Download Offer Letter PDF"
-                            className="inline-flex items-center p-1.5 rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-100"
-                          >
-                            <Download className="w-3.5 h-3.5" />
-                          </button>
-                          <button
-                            onClick={() => handleOfferAction(reg.offerLetter!.id, 'regenerate')}
-                            title="Regenerate PDF"
-                            className="inline-flex items-center p-1.5 rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-100"
-                          >
-                            <RefreshCw className="w-3.5 h-3.5" />
-                          </button>
-                          <button
-                            onClick={() => handleOfferAction(reg.offerLetter!.id, 'resend')}
-                            title="Resend Email"
-                            className="inline-flex items-center p-1.5 rounded-lg border border-slate-200 text-blue-600 hover:bg-blue-50"
-                          >
-                            <Mail className="w-3.5 h-3.5" />
-                          </button>
-                        </>
-                      )}
-                    </td>
-                  </tr>
-                ))
+                      </td>
+                      <td className="px-4 py-3.5">
+                        <div className="text-[13px] font-medium text-slate-800">{reg.course.name}</div>
+                        <div className="text-xs text-slate-500">Fee Snapshot: ₹{reg.feeSnapshot.toLocaleString('en-IN')}</div>
+                      </td>
+                      <td className="px-4 py-3.5">
+                        <StatusBadge status={reg.status} />
+                      </td>
+                      <td className="px-4 py-3.5">
+                        <StatusBadge status={reg.payment?.status || 'NOT_REQUESTED'} />
+                      </td>
+                      <td className="px-4 py-3.5">
+                        {reg.offerLetter ? (
+                          <StatusBadge status={reg.offerLetter.emailStatus} />
+                        ) : (
+                          <span className="text-xs text-slate-400">Not Issued</span>
+                        )}
+                      </td>
+                      <td className="px-4 py-3.5 text-right space-x-1.5 whitespace-nowrap">
+                        <button
+                          onClick={() => setSelected(reg)}
+                          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/[0.06] hover:bg-white/[0.12] border border-white/[0.1] text-xs font-medium text-slate-200 transition-colors"
+                        >
+                          <Eye className="w-3.5 h-3.5" /> Review
+                        </button>
+                        {reg.offerLetter && (
+                          <>
+                            <button
+                              onClick={() => downloadOfferLetter(reg.offerLetter!.id, reg.offerLetter!.offerCode)}
+                              title="Download Offer Letter PDF"
+                              className="w-8 h-8 inline-flex items-center justify-center rounded-full bg-white/[0.05] hover:bg-white/[0.12] border border-white/[0.1] text-slate-300 transition-colors"
+                            >
+                              <Download className="w-3.5 h-3.5" />
+                            </button>
+                            <button
+                              onClick={() => handleOfferAction(reg.offerLetter!.id, 'regenerate')}
+                              title="Regenerate PDF"
+                              className="w-8 h-8 inline-flex items-center justify-center rounded-full bg-white/[0.05] hover:bg-white/[0.12] border border-white/[0.1] text-slate-300 transition-colors"
+                            >
+                              <RefreshCw className="w-3.5 h-3.5" />
+                            </button>
+                            <button
+                              onClick={() => handleOfferAction(reg.offerLetter!.id, 'resend')}
+                              title="Resend Email"
+                              className="w-8 h-8 inline-flex items-center justify-center rounded-full bg-[#C6F432]/12 hover:bg-[#C6F432]/22 border border-[#C6F432]/30 text-[#C6F432] transition-colors"
+                            >
+                              <Mail className="w-3.5 h-3.5" />
+                            </button>
+                          </>
+                        )}
+                        <button
+                          onClick={() => setDeleteTarget(reg)}
+                          title="Delete Registration"
+                          className="w-8 h-8 inline-flex items-center justify-center rounded-full bg-rose-500/12 hover:bg-rose-500/22 border border-rose-500/30 text-rose-300 transition-colors"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </button>
+                      </td>
+                    </tr>
+                  );
+                })
               )}
             </tbody>
           </table>
@@ -229,6 +272,10 @@ export function AdminRegistrationsPage() {
                 <div><span className="text-slate-500">College:</span> {selected.collegeName}</div>
                 <div><span className="text-slate-500">Education:</span> {selected.degree} - {selected.department} ({selected.yearOfStudy})</div>
                 <div><span className="text-slate-500">Course Fee:</span> ₹{selected.feeSnapshot.toLocaleString('en-IN')}</div>
+                <div className="col-span-2 flex items-center gap-2 pt-1">
+                  <span className="text-slate-500">Payment Status:</span>
+                  <StatusBadge status={selected.payment?.status || 'NOT_REQUESTED'} />
+                </div>
               </div>
             </div>
 
@@ -257,7 +304,13 @@ export function AdminRegistrationsPage() {
               </div>
             </div>
 
-            <div className="flex flex-wrap justify-end gap-2 pt-3 border-t border-slate-100">
+            {selected.payment?.status !== 'PAID' && (
+              <div className="rounded-xl bg-amber-500/10 border border-amber-500/30 px-3.5 py-2.5 text-xs text-amber-300">
+                Payment status must be <strong>Paid</strong> before you can approve and send the Offer Letter.
+              </div>
+            )}
+
+            <div className="flex flex-wrap justify-end gap-2 pt-3 border-t border-white/[0.08]">
               <button
                 disabled={processing}
                 onClick={() => handleReview('MORE_INFO_REQUIRED')}
@@ -273,15 +326,42 @@ export function AdminRegistrationsPage() {
                 <XCircle className="w-4 h-4" /> Reject
               </button>
               <button
-                disabled={processing}
+                disabled={processing || selected.payment?.status !== 'PAID'}
                 onClick={() => handleReview('APPROVED')}
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-emerald-600 text-white text-xs font-semibold hover:bg-emerald-700"
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-emerald-600 text-white text-xs font-semibold hover:bg-emerald-700 disabled:opacity-45 disabled:cursor-not-allowed"
               >
-                <CheckCircle2 className="w-4 h-4" /> Approve & Send Offer Letter
+                <CheckCircle2 className="w-4 h-4" /> Approve &amp; Send Offer Letter
               </button>
             </div>
           </div>
         )}
+      </Modal>
+
+      <Modal open={Boolean(deleteTarget)} onClose={() => setDeleteTarget(null)} title="Delete Registration">
+        <div className="space-y-4">
+          <p className="text-sm text-slate-400">
+            Are you sure you want to delete the registration for{' '}
+            <strong className="text-white">{deleteTarget?.fullName}</strong> ({deleteTarget?.registrationCode})? This will
+            also remove its linked payment, offer letter, and student record if any.
+          </p>
+          <div className="flex justify-end gap-2 pt-2">
+            <button
+              type="button"
+              onClick={() => setDeleteTarget(null)}
+              className="px-4 py-2 rounded-xl border border-white/[0.12] text-xs font-semibold text-slate-300 hover:bg-white/[0.06] transition-colors"
+            >
+              Cancel
+            </button>
+            <button
+              type="button"
+              disabled={deleting}
+              onClick={handleDeleteRegistration}
+              className="px-4 py-2 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 border border-rose-500/40 text-rose-300 text-xs font-bold disabled:opacity-60 transition-colors"
+            >
+              {deleting ? 'Deleting...' : 'Delete Registration'}
+            </button>
+          </div>
+        </div>
       </Modal>
     </div>
   );

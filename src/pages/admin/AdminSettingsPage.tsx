@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { Upload, RefreshCw, UserPlus } from 'lucide-react';
 import { api, getErrorMessage } from '../../api/client';
 import { LoadingScreen, Modal, PageHeader, StatusBadge } from '../../components/ui/Common';
+import { CustomSelect } from '../../components/ui/CustomSelect';
 import { useToast } from '../../context/ToastContext';
 
 interface SystemSettings {
@@ -137,11 +138,11 @@ export function AdminSettingsPage() {
       />
 
       {/* Company Profile & Email Settings */}
-      <form onSubmit={handleSaveSettings} className="bg-white rounded-xl border border-slate-200 p-6 shadow-xs space-y-5">
-        <div className="flex items-center justify-between border-b border-slate-100 pb-4">
+      <form onSubmit={handleSaveSettings} className="dark-glass-card rounded-2xl p-6 space-y-5">
+        <div className="flex items-center justify-between border-b border-white/[0.08] pb-4">
           <h2 className="text-base font-semibold text-slate-900">Company Profile, Branding & Email</h2>
-          <label className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg border border-slate-200 text-xs font-medium cursor-pointer hover:bg-slate-50">
-            <Upload className="w-3.5 h-3.5 text-blue-600" /> Upload Logo
+          <label className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/[0.06] hover:bg-white/[0.12] border border-white/[0.1] text-xs font-medium text-slate-200 cursor-pointer transition-colors">
+            <Upload className="w-3.5 h-3.5 text-[#C6F432]" /> Upload Logo
             <input type="file" accept="image/*" className="hidden" onChange={(e) => handleLogoUpload(e.target.files?.[0])} />
           </label>
         </div>
@@ -198,14 +199,14 @@ export function AdminSettingsPage() {
           </div>
           <div>
             <label className="block text-xs font-medium text-slate-700 mb-1">Email Provider</label>
-            <select
+            <CustomSelect
               value={settings.emailProvider}
-              onChange={(e) => setSettings({ ...settings, emailProvider: e.target.value as 'SMTP' | 'RESEND' })}
-              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm bg-white"
-            >
-              <option value="SMTP">SMTP</option>
-              <option value="RESEND">Resend API</option>
-            </select>
+              onChange={(val) => setSettings({ ...settings, emailProvider: val as 'SMTP' | 'RESEND' })}
+              options={[
+                { value: 'SMTP', label: 'SMTP' },
+                { value: 'RESEND', label: 'Resend API' },
+              ]}
+            />
           </div>
           <div>
             <label className="block text-xs font-medium text-slate-700 mb-1">Duplicate Lead Window (Days)</label>
@@ -220,46 +221,49 @@ export function AdminSettingsPage() {
           </div>
         </div>
 
-        <button type="submit" className="bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium px-5 py-2 rounded-lg">
+        <button
+          type="submit"
+          className="bg-[#C6F432] hover:bg-[#d4ff4d] text-[#14181C] text-xs font-bold px-5 py-2.5 rounded-xl shadow-[0_6px_20px_rgba(198,244,50,0.22)] transition-colors"
+        >
           Save Settings
         </button>
       </form>
 
       {/* User Management */}
-      <div className="bg-white rounded-xl border border-slate-200 shadow-xs overflow-hidden">
-        <div className="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+      <div className="dark-glass-card rounded-2xl overflow-hidden">
+        <div className="px-6 py-4 border-b border-white/[0.08] flex items-center justify-between">
           <h2 className="text-base font-semibold text-slate-900">User Management</h2>
           <button
             onClick={() => setUserModalOpen(true)}
-            className="inline-flex items-center gap-1.5 bg-slate-900 text-white text-xs font-medium px-3 py-1.5 rounded-lg"
+            className="inline-flex items-center gap-1.5 bg-[#C6F432] hover:bg-[#d4ff4d] text-[#14181C] text-xs font-bold px-3.5 py-2 rounded-xl transition-colors"
           >
             <UserPlus className="w-3.5 h-3.5" /> Add User
           </button>
         </div>
         <div className="overflow-x-auto">
           <table className="w-full text-sm text-left">
-            <thead className="bg-slate-50 text-slate-500 text-xs uppercase">
+            <thead className="text-[11px] uppercase tracking-wider">
               <tr>
-                <th className="px-5 py-3">Name</th>
-                <th className="px-5 py-3">Email</th>
-                <th className="px-5 py-3">Role</th>
-                <th className="px-5 py-3">Status</th>
-                <th className="px-5 py-3 text-right">Action</th>
+                <th className="px-5 py-3.5">Name</th>
+                <th className="px-5 py-3.5">Email</th>
+                <th className="px-5 py-3.5">Role</th>
+                <th className="px-5 py-3.5">Status</th>
+                <th className="px-5 py-3.5 text-right">Action</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100">
+            <tbody className="divide-y divide-white/[0.06]">
               {users.map((u) => (
                 <tr key={u.id}>
-                  <td className="px-5 py-3 font-medium text-slate-900">{u.name}</td>
-                  <td className="px-5 py-3 text-slate-600">{u.email}</td>
-                  <td className="px-5 py-3 font-semibold text-xs text-blue-700">{u.role}</td>
-                  <td className="px-5 py-3">
+                  <td className="px-5 py-3.5 font-medium text-slate-900">{u.name}</td>
+                  <td className="px-5 py-3.5 text-slate-500">{u.email}</td>
+                  <td className="px-5 py-3.5 font-semibold text-xs text-[#C6F432]">{u.role}</td>
+                  <td className="px-5 py-3.5">
                     <StatusBadge status={u.isActive ? 'ACTIVE' : 'CANCELLED'} />
                   </td>
-                  <td className="px-5 py-3 text-right">
+                  <td className="px-5 py-3.5 text-right">
                     <button
                       onClick={() => toggleUser(u.id)}
-                      className="text-xs font-medium text-slate-600 hover:text-slate-900 border border-slate-200 px-2.5 py-1 rounded-lg"
+                      className="text-xs font-medium text-slate-300 hover:text-white bg-white/[0.05] hover:bg-white/[0.1] border border-white/[0.1] px-3 py-1.5 rounded-full transition-colors"
                     >
                       {u.isActive ? 'Deactivate' : 'Activate'}
                     </button>
@@ -272,22 +276,22 @@ export function AdminSettingsPage() {
       </div>
 
       {/* Email Delivery Logs */}
-      <div className="bg-white rounded-xl border border-slate-200 shadow-xs overflow-hidden">
-        <div className="px-6 py-4 border-b border-slate-100">
+      <div className="dark-glass-card rounded-2xl overflow-hidden">
+        <div className="px-6 py-4 border-b border-white/[0.08]">
           <h2 className="text-base font-semibold text-slate-900">Email & Notification Delivery Logs</h2>
         </div>
         <div className="overflow-x-auto">
           <table className="w-full text-sm text-left">
-            <thead className="bg-slate-50 text-slate-500 text-xs uppercase">
+            <thead className="text-[11px] uppercase tracking-wider">
               <tr>
-                <th className="px-5 py-3">Recipient</th>
-                <th className="px-5 py-3">Template / Subject</th>
-                <th className="px-5 py-3">Status</th>
-                <th className="px-5 py-3">Timestamp</th>
-                <th className="px-5 py-3 text-right">Action</th>
+                <th className="px-5 py-3.5">Recipient</th>
+                <th className="px-5 py-3.5">Template / Subject</th>
+                <th className="px-5 py-3.5">Status</th>
+                <th className="px-5 py-3.5">Timestamp</th>
+                <th className="px-5 py-3.5 text-right">Action</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100">
+            <tbody className="divide-y divide-white/[0.06]">
               {emailLogs.map((log) => (
                 <tr key={log.id}>
                   <td className="px-5 py-3 text-slate-800">{log.recipient}</td>
@@ -352,21 +356,24 @@ export function AdminSettingsPage() {
           </div>
           <div>
             <label className="block text-xs font-medium text-slate-700 mb-1">Role *</label>
-            <select
+            <CustomSelect
               value={newUser.role}
-              onChange={(e) => setNewUser({ ...newUser, role: e.target.value })}
-              className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm bg-white"
-            >
-              <option value="ADMIN">Admin</option>
-              <option value="TELECALLER">Telecaller</option>
-              <option value="TRAINER">Trainer</option>
-            </select>
+              onChange={(val) => setNewUser({ ...newUser, role: val })}
+              options={[
+                { value: 'ADMIN', label: 'Admin' },
+                { value: 'TELECALLER', label: 'Telecaller' },
+                { value: 'TRAINER', label: 'Trainer' },
+              ]}
+            />
           </div>
           <div className="flex justify-end gap-2 pt-2">
             <button type="button" onClick={() => setUserModalOpen(false)} className="px-4 py-2 rounded-lg border border-slate-200 text-sm">
               Cancel
             </button>
-            <button type="submit" className="px-4 py-2 rounded-lg bg-blue-600 text-white text-sm font-medium">
+            <button
+              type="submit"
+              className="px-4 py-2 rounded-xl bg-[#C6F432] hover:bg-[#d4ff4d] text-[#14181C] text-xs font-bold transition-colors"
+            >
               Create User
             </button>
           </div>

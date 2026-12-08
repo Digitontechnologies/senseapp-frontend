@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { Video, Users, Layers, Award, ExternalLink } from 'lucide-react';
 import { api, getErrorMessage } from '../../api/client';
 import { LoadingScreen, Modal, PageHeader, StatCard, StatusBadge } from '../../components/ui/Common';
+import { CustomSelect } from '../../components/ui/CustomSelect';
 import { useToast } from '../../context/ToastContext';
 
 interface TrainerDashboardResponse {
@@ -209,15 +210,16 @@ export function TrainerDashboardPage() {
                       <div className="text-xs text-slate-500">{s.batch?.name || 'No Batch Assigned'}</div>
                     </td>
                     <td className="px-5 py-3.5">
-                      <select
+                      <CustomSelect
+                        size="sm"
                         value={s.trainingStatus}
-                        onChange={(e) => updateTrainingStatus(s.id, e.target.value)}
-                        className="rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs font-medium bg-white"
-                      >
-                        <option value="NOT_STARTED">Not Started</option>
-                        <option value="ONGOING">Ongoing</option>
-                        <option value="COMPLETED">Completed</option>
-                      </select>
+                        onChange={(val) => updateTrainingStatus(s.id, val)}
+                        options={[
+                          { value: 'NOT_STARTED', label: 'Not Started' },
+                          { value: 'ONGOING', label: 'Ongoing' },
+                          { value: 'COMPLETED', label: 'Completed' },
+                        ]}
+                      />
                     </td>
                     <td className="px-5 py-3.5">
                       {s.certificate ? (

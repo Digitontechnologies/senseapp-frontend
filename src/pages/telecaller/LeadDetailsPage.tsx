@@ -4,6 +4,7 @@ import { ArrowLeft, Send, Clock } from 'lucide-react';
 import { api, getErrorMessage } from '../../api/client';
 import { Lead, LeadStatus } from '../../types';
 import { LoadingScreen, StatusBadge } from '../../components/ui/Common';
+import { CustomSelect } from '../../components/ui/CustomSelect';
 import { useToast } from '../../context/ToastContext';
 
 export function LeadDetailsPage() {
@@ -107,26 +108,22 @@ export function LeadDetailsPage() {
             <div className="grid sm:grid-cols-2 gap-4">
               <div>
                 <label className="block text-xs font-medium text-slate-700 mb-1">Lead Status</label>
-                <select
+                <CustomSelect
                   value={status}
-                  onChange={(e) => setStatus(e.target.value as LeadStatus)}
-                  className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm bg-white"
-                >
-                  {[
-                    'NEW',
-                    'ASSIGNED',
-                    'CONTACTED',
-                    'INTERESTED',
-                    'NOT_INTERESTED',
-                    'NO_RESPONSE',
-                    'FOLLOW_UP_REQUIRED',
-                    'REGISTRATION_LINK_SENT',
-                    'CONVERTED',
-                    'LOST',
-                  ].map((s) => (
-                    <option key={s} value={s}>{s.replace(/_/g, ' ')}</option>
-                  ))}
-                </select>
+                  onChange={(val) => setStatus(val as LeadStatus)}
+                  options={[
+                    { value: 'NEW', label: 'New' },
+                    { value: 'ASSIGNED', label: 'Assigned' },
+                    { value: 'CONTACTED', label: 'Contacted' },
+                    { value: 'INTERESTED', label: 'Interested' },
+                    { value: 'NOT_INTERESTED', label: 'Not Interested' },
+                    { value: 'NO_RESPONSE', label: 'No Response' },
+                    { value: 'FOLLOW_UP_REQUIRED', label: 'Follow Up' },
+                    { value: 'REGISTRATION_LINK_SENT', label: 'Reg Link Sent' },
+                    { value: 'CONVERTED', label: 'Converted' },
+                    { value: 'LOST', label: 'Lost' },
+                  ]}
+                />
               </div>
               <div>
                 <label className="block text-xs font-medium text-slate-700 mb-1">Next Follow-up Date</label>

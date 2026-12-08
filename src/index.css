@@ -1,9 +1,450 @@
 @import "tailwindcss";
 
 @layer base {
+  html,
   body {
     font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-    background-color: #f8fafc;
-    color: #0f172a;
+    background-color: #14181C;
+    color: #f8fafc;
+    margin: 0;
   }
+
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(148, 163, 184, 0.28) transparent;
+  }
+
+  *::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+
+  *::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  *::-webkit-scrollbar-thumb {
+    background: rgba(148, 163, 184, 0.26);
+    border-radius: 9999px;
+  }
+
+  *::-webkit-scrollbar-thumb:hover {
+    background: rgba(198, 244, 50, 0.55);
+  }
+
+  *::-webkit-scrollbar-corner {
+    background: transparent;
+  }
+}
+
+/* AI Operations Obsidian + Electric Lime-Volt (#C6F432) Dark Theme */
+.portal-dark {
+  color: #f8fafc;
+}
+
+.portal-dark .dark-glass-card {
+  background: rgba(27, 32, 38, 0.86);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+}
+
+.portal-dark .dark-glass-sidebar {
+  background: rgba(20, 24, 28, 0.92);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  border-right: 1px solid rgba(255, 255, 255, 0.07);
+  box-shadow: 6px 0 24px rgba(0, 0, 0, 0.28);
+}
+
+/* Light Colorful SaaS Portal Theme */
+.portal-light {
+  color: #0f172a;
+}
+
+.portal-light .dark-glass-card {
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid rgba(226, 232, 240, 0.9);
+  box-shadow: 0 6px 24px rgba(15, 23, 42, 0.05);
+  color: #0f172a;
+}
+
+.portal-light .dark-glass-sidebar {
+  background: rgba(255, 255, 255, 0.95);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border-right: 1px solid rgba(226, 232, 240, 0.9);
+  box-shadow: 4px 0 20px rgba(15, 23, 42, 0.03);
+}
+
+.portal-light .text-white:not(.keep-white) {
+  color: #0f172a !important;
+}
+
+.portal-light .text-slate-200 {
+  color: #1e293b !important;
+}
+
+.portal-light .text-slate-300 {
+  color: #334155 !important;
+}
+
+.portal-light .text-slate-400 {
+  color: #64748b !important;
+}
+
+.portal-light .bg-white\/5 {
+  background-color: rgba(15, 23, 42, 0.04) !important;
+}
+
+.portal-light .border-white\/10,
+.portal-light .border-white\/15,
+.portal-light .border-white\/5 {
+  border-color: rgba(148, 163, 184, 0.25) !important;
+}
+
+.portal-light .bg-slate-800\/80 {
+  background-color: rgba(226, 232, 240, 0.85) !important;
+}
+
+.portal-light .text-cyan-300,
+.portal-light .text-cyan-200 {
+  color: #0284c7 !important;
+}
+
+.portal-light .recharts-cartesian-grid line {
+  stroke: rgba(148, 163, 184, 0.25) !important;
+}
+
+.portal-light .recharts-text {
+  fill: #64748b !important;
+}
+
+/* Harmonize inner portal cards, tables, and form controls on dark glass */
+.portal-dark .bg-white {
+  background: rgba(15, 23, 42, 0.56) !important;
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  border-color: rgba(255, 255, 255, 0.12) !important;
+  box-shadow: 0 10px 32px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  color: #e2e8f0;
+  transition: border-color 200ms ease, box-shadow 200ms ease;
+}
+
+.portal-dark tbody tr,
+.portal-light tbody tr {
+  transition: background-color 200ms ease;
+}
+
+.portal-dark thead {
+  background: rgba(255, 255, 255, 0.02) !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+.portal-dark thead th {
+  color: #8a949e !important;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .portal-dark tbody tr:hover {
+    background-color: rgba(255, 255, 255, 0.035) !important;
+  }
+  .portal-light tbody tr:hover {
+    background-color: rgba(15, 23, 42, 0.035) !important;
+  }
+}
+
+/* Consistent Button & Action Pill Interactions (180-220ms) */
+.portal-dark button,
+.portal-light button,
+.portal-dark a.inline-flex,
+.portal-light a.inline-flex {
+  transition:
+    transform 200ms cubic-bezier(0.16, 1, 0.3, 1),
+    background-color 200ms ease,
+    border-color 200ms ease,
+    box-shadow 200ms ease,
+    color 200ms ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .portal-dark button:not(:disabled):hover,
+  .portal-light button:not(:disabled):hover,
+  .portal-dark a.inline-flex:hover,
+  .portal-light a.inline-flex:hover {
+    transform: translateY(-1px);
+  }
+}
+
+.portal-dark button:not(:disabled):active,
+.portal-light button:not(:disabled):active,
+.portal-dark a.inline-flex:active,
+.portal-light a.inline-flex:active {
+  transform: scale(0.98);
+}
+
+/* Status Badge Smooth Transitions */
+.portal-dark span.rounded-full,
+.portal-light span.rounded-full {
+  transition: background-color 200ms ease, border-color 200ms ease, color 200ms ease, transform 200ms ease;
+}
+
+.portal-dark .bg-slate-50,
+.portal-dark .bg-slate-50\/70,
+.portal-dark .bg-slate-50\/60 {
+  background-color: rgba(30, 41, 59, 0.5) !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+  .chart-animate,
+  .portal-dark * {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+
+  .glass-shine::before {
+    display: none !important;
+  }
+}
+
+/* Premium Diagonal Glass Shine & Card Hover System (320ms card, 780ms shine) */
+.glass-shine {
+  position: relative;
+  overflow: hidden;
+  transition:
+    transform 320ms cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 350ms ease,
+    box-shadow 350ms ease;
+}
+
+.hover-icon {
+  transition:
+    transform 220ms cubic-bezier(0.16, 1, 0.3, 1),
+    filter 220ms ease,
+    color 220ms ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .glass-shine:hover {
+    transform: translateY(-4px) scale(1.01);
+  }
+
+  .kpi-popout {
+    transform-style: preserve-3d;
+    transition:
+      transform 350ms cubic-bezier(0.2, 0.8, 0.2, 1),
+      box-shadow 350ms cubic-bezier(0.2, 0.8, 0.2, 1),
+      border-color 350ms ease;
+  }
+
+  .kpi-popout:hover {
+    z-index: 10;
+    transform: perspective(1000px) translateY(-8px) scale(1.02) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg));
+  }
+
+  .portal-dark .glass-shine:hover {
+    box-shadow: 0 16px 38px rgba(0, 0, 0, 0.42);
+  }
+
+  .portal-dark .kpi-popout:hover {
+    box-shadow:
+      0 24px 48px -12px rgba(0, 0, 0, 0.68),
+      0 10px 22px -6px rgba(0, 0, 0, 0.45);
+  }
+
+  .portal-light .glass-shine:hover {
+    box-shadow: 0 14px 30px rgba(15, 23, 42, 0.09);
+  }
+
+  .portal-light .kpi-popout:hover {
+    box-shadow:
+      0 24px 44px -12px rgba(15, 23, 42, 0.18),
+      0 10px 20px -6px rgba(15, 23, 42, 0.08);
+  }
+
+  .group:hover .hover-icon {
+    transform: scale(1.1);
+    filter: drop-shadow(0 0 8px currentColor);
+  }
+}
+
+.glass-shine::before {
+  content: "";
+  position: absolute;
+  top: -40%;
+  left: -40%;
+  width: 180%;
+  height: 180%;
+  pointer-events: none;
+  z-index: 20;
+  background: linear-gradient(115deg,
+      transparent 30%,
+      rgba(255, 255, 255, 0.03) 40%,
+      rgba(255, 255, 255, 0.22) 50%,
+      rgba(255, 255, 255, 0.05) 60%,
+      transparent 70%);
+  transform: translate3d(-100%, -100%, 0);
+}
+
+.portal-light .glass-shine::before {
+  background: linear-gradient(115deg,
+      transparent 30%,
+      rgba(255, 255, 255, 0.08) 40%,
+      rgba(255, 255, 255, 0.52) 50%,
+      rgba(255, 255, 255, 0.12) 60%,
+      transparent 70%);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .glass-shine:hover::before {
+    transform: translate3d(100%, 100%, 0);
+    transition: transform 780ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+}
+
+.portal-dark .border-slate-200,
+.portal-dark .border-slate-100,
+.portal-dark .border-slate-300,
+.portal-dark .divide-slate-100> :not(:last-child) {
+  border-color: rgba(255, 255, 255, 0.1) !important;
+}
+
+.portal-dark .text-slate-900 {
+  color: #f8fafc !important;
+}
+
+.portal-dark .text-slate-800 {
+  color: #e2e8f0 !important;
+}
+
+.portal-dark .text-slate-700 {
+  color: #cbd5e1 !important;
+}
+
+.portal-dark .text-slate-600,
+.portal-dark .text-slate-500 {
+  color: #94a3b8 !important;
+}
+
+.portal-dark input,
+.portal-dark select,
+.portal-dark textarea {
+  background-color: rgba(15, 23, 42, 0.72) !important;
+  border-color: rgba(255, 255, 255, 0.14) !important;
+  color: #f8fafc !important;
+}
+
+.portal-dark input[type="date"] {
+  color-scheme: dark;
+}
+
+.portal-dark input[type="date"]::-webkit-calendar-picker-indicator {
+  opacity: 0.8;
+  cursor: pointer;
+}
+
+.portal-dark input[type="date"]::-webkit-calendar-picker-indicator:hover {
+  opacity: 1;
+}
+
+.portal-dark input::placeholder,
+.portal-dark textarea::placeholder {
+  color: #64748b !important;
+}
+
+@keyframes chartFadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.chart-animate {
+  animation: chartFadeUp 0.55s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* Dreams AI Translucent Table & Status Pills */
+.portal-dark .status-badge--emerald {
+  background: rgba(16, 185, 129, 0.14) !important;
+  color: #34d399 !important;
+  border-color: rgba(16, 185, 129, 0.35) !important;
+}
+.portal-dark .status-badge--lime {
+  background: rgba(198, 244, 50, 0.14) !important;
+  color: #c6f432 !important;
+  border-color: rgba(198, 244, 50, 0.35) !important;
+}
+.portal-dark .status-badge--sky {
+  background: rgba(56, 189, 248, 0.14) !important;
+  color: #38bdf8 !important;
+  border-color: rgba(56, 189, 248, 0.35) !important;
+}
+.portal-dark .status-badge--purple {
+  background: rgba(168, 85, 247, 0.14) !important;
+  color: #c084fc !important;
+  border-color: rgba(168, 85, 247, 0.35) !important;
+}
+.portal-dark .status-badge--amber {
+  background: rgba(245, 158, 11, 0.14) !important;
+  color: #fbbf24 !important;
+  border-color: rgba(245, 158, 11, 0.35) !important;
+}
+.portal-dark .status-badge--rose {
+  background: rgba(244, 63, 94, 0.14) !important;
+  color: #fb7185 !important;
+  border-color: rgba(244, 63, 94, 0.35) !important;
+}
+.portal-dark .status-badge--slate {
+  background: rgba(148, 163, 184, 0.14) !important;
+  color: #94a3b8 !important;
+  border-color: rgba(148, 163, 184, 0.28) !important;
+}
+
+.portal-light .status-badge--emerald {
+  background: #ecfdf5;
+  color: #047857;
+  border-color: #a7f3d0;
+}
+.portal-light .status-badge--lime {
+  background: #f7fee7;
+  color: #3f6212;
+  border-color: #d9f99d;
+}
+.portal-light .status-badge--sky {
+  background: #f0f9ff;
+  color: #0369a1;
+  border-color: #bae6fd;
+}
+.portal-light .status-badge--purple {
+  background: #faf5ff;
+  color: #7e22ce;
+  border-color: #e9d5ff;
+}
+.portal-light .status-badge--amber {
+  background: #fffbeb;
+  color: #b45309;
+  border-color: #fde68a;
+}
+.portal-light .status-badge--rose {
+  background: #fff1f2;
+  color: #be123c;
+  border-color: #fecdd3;
+}
+.portal-light .status-badge--slate {
+  background: #f1f5f9;
+  color: #475569;
+  border-color: #cbd5e1;
 }
