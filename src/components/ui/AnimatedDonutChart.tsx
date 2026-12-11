@@ -50,26 +50,27 @@ export function AnimatedDonutChart({
   const hovered = hoveredIdx !== null ? computed[hoveredIdx] : null;
 
   return (
-    <div className="flex flex-col items-center gap-3 w-full">
+    <div className="flex flex-col items-center gap-4 w-full">
       <div className="relative flex items-center justify-center" style={{ width: size, height: size }}>
         <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} className="overflow-visible">
-          {/* Background Track Ring */}
+          {/* Subtle Recessed Track Ring */}
           <circle
             cx={center}
             cy={center}
             r={radius}
             fill="none"
-            stroke="rgba(148, 163, 184, 0.16)"
+            stroke="rgba(148, 163, 184, 0.12)"
             strokeWidth={strokeWidth}
           />
 
-          {/* Animated Ring Segments */}
+          {/* Crisp Solid Segmented Arcs */}
           {computed.map((seg) => {
             if (seg.arcLength <= 0) return null;
             const isHovered = hoveredIdx === seg.idx;
             const isDimmed = hoveredIdx !== null && !isHovered;
-            const gap = computed.filter((s) => s.value > 0).length > 1 ? 4 : 0;
-            const visibleArc = Math.max(seg.arcLength - gap, 1);
+            const activeCount = computed.filter((s) => s.value > 0).length;
+            const gap = activeCount > 1 ? 8 : 0;
+            const visibleArc = Math.max(seg.arcLength - gap, 2);
 
             return (
               <motion.circle
@@ -86,19 +87,20 @@ export function AnimatedDonutChart({
                 initial={prefersReduced ? { strokeDashoffset: 0 } : { strokeDashoffset: visibleArc }}
                 animate={{
                   strokeDashoffset: 0,
-                  opacity: isDimmed ? 0.38 : 1,
+                  opacity: isDimmed ? 0.32 : 1,
                 }}
                 transition={{
                   strokeDashoffset: {
-                    duration: 1.15,
-                    delay: seg.idx * 0.14,
+                    duration: 0.9,
+                    delay: seg.idx * 0.12,
                     ease: [0.16, 1, 0.3, 1],
                   },
-                  opacity: { duration: 0.2 },
+                  opacity: { duration: 0.18 },
                 }}
                 style={{
-                  filter: isHovered ? `drop-shadow(0 0 10px ${seg.color})` : 'none',
+                  filter: isHovered ? `drop-shadow(0 0 10px ${seg.color}99)` : 'none',
                   cursor: 'pointer',
+                  transition: 'stroke-width 180ms ease, filter 180ms ease',
                 }}
                 onMouseEnter={() => setHoveredIdx(seg.idx)}
                 onMouseLeave={() => setHoveredIdx(null)}
@@ -106,6 +108,16 @@ export function AnimatedDonutChart({
             );
           })}
         </svg>
+
+        {/* Clean Inner Hairline Ring */}
+        <div
+          aria-hidden="true"
+          style={{
+            width: Math.max(size - strokeWidth * 2 - 10, 48),
+            height: Math.max(size - strokeWidth * 2 - 10, 48),
+          }}
+          className="pointer-events-none absolute rounded-full border border-white/[0.06]"
+        />
 
         {/* Center Metric Readout */}
         <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center text-center px-5">
@@ -127,8 +139,8 @@ export function AnimatedDonutChart({
               onMouseLeave={() => setHoveredIdx(null)}
               className={`px-2.5 py-1.5 rounded-lg border transition-all cursor-default ${
                 hoveredIdx === seg.idx
-                  ? 'bg-white/10 border-cyan-400/40'
-                  : 'bg-white/5 border-white/5 hover:border-cyan-400/30'
+                  ? 'bg-white/10 border-white/25'
+                  : 'bg-white/5 border-white/5 hover:border-white/20'
               }`}
             >
               <div className="flex items-center justify-between text-xs mb-1">
@@ -137,7 +149,10 @@ export function AnimatedDonutChart({
                   <span className="text-slate-200 truncate">{seg.label.replace(/_/g, ' ')}</span>
                 </div>
                 <div className="text-slate-300 font-semibold shrink-0 ml-2">
-                  {seg.value} <span className="text-cyan-300">({seg.percentage}%)</span>
+                  {seg.value}{' '}
+                  <span className="font-semibold" style={{ color: seg.color }}>
+                    ({seg.percentage}%)
+                  </span>
                 </div>
               </div>
               <div className="h-1 w-full rounded-full bg-slate-800/80 overflow-hidden">

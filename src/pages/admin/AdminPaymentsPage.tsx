@@ -1,7 +1,8 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Send, CheckCircle2, XCircle, UserPlus, Eye } from 'lucide-react';
 import { api, getErrorMessage, resolveAssetUrl } from '../../api/client';
 import { LoadingScreen, Modal, PageHeader, StatusBadge } from '../../components/ui/Common';
+import { FilterBar } from '../../components/ui/FilterBar';
 import { RazorpayPayButton } from '../../components/ui/RazorpayPayButton';
 import { useToast } from '../../context/ToastContext';
 import { useAutoRefresh } from '../../hooks/useAutoRefresh';
@@ -40,6 +41,27 @@ export function AdminPaymentsPage() {
   const [verifyTarget, setVerifyTarget] = useState<PaymentItem | null>(null);
   const [verifyNote, setVerifyNote] = useState('');
   const [manualRef, setManualRef] = useState('');
+  const [search, setSearch] = useState('');
+  const [courseFilter, setCourseFilter] = useState('');
+  const [statusFilter, setStatusFilter] = useState('');
+
+  const courseOptions = useMemo(
+    () => Array.from(new Set(payments.map((p) => p.registration.course.name))).sort(),
+    [payments]
+  );
+
+  const filteredPayments = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    return payments.filter((p) => {
+      if (courseFilter && p.registration.course.name !== courseFilter) return false;
+      if (statusFilter && p.status !== statusFilter) return false;
+      if (q) {
+        const hay = `${p.registration.fullName} ${p.registration.email} ${p.transactionRef || ''} ${p.registration.course.name}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+  }, [payments, search, courseFilter, statusFilter]);
 
   const load = useCallback(
     async (silent = false) => {
@@ -117,6 +139,27 @@ export function AdminPaymentsPage() {
         subtitle="Share external payment links, review student payment proofs, verify payments manually, and confirm students."
       />
 
+      <FilterBar
+        search={search}
+        onSearchChange={setSearch}
+        searchPlaceholder="Search name, email, UTR / ref..."
+        courseValue={courseFilter}
+        onCourseChange={setCourseFilter}
+        courses={courseOptions}
+        statusValue={statusFilter}
+        onStatusChange={setStatusFilter}
+        statusOptions={[
+          { value: '', label: 'All Statuses' },
+          { value: 'PAID', label: 'Paid' },
+          { value: 'AWAITING_PAYMENT', label: 'Awaiting Payment' },
+          { value: 'PAYMENT_LINK_SENT', label: 'Payment Link Sent' },
+          { value: 'PROOF_SUBMITTED', label: 'Proof Submitted' },
+          { value: 'VERIFICATION_PENDING', label: 'Verification Pending' },
+          { value: 'NOT_REQUESTED', label: 'Not Requested' },
+          { value: 'REJECTED', label: 'Rejected' },
+        ]}
+      />
+
       <div className="dark-glass-card rounded-2xl overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-sm text-left">
@@ -125,19 +168,22 @@ export function AdminPaymentsPage() {
                 <th className="px-4 py-3.5 whitespace-nowrap">Student</th>
                 <th className="px-4 py-3.5 whitespace-nowrap">Course Fee</th>
                 <th className="px-4 py-3.5 whitespace-nowrap">UTR / Ref</th>
+                <th className="px-4 py-3.5 whitespace-nowrap">Payment Date</th>
                 <th className="px-4 py-3.5 whitespace-nowrap">Status</th>
                 <th className="px-4 py-3.5 text-right whitespace-nowrap">Actions</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-white/[0.06]">
-              {payments.length === 0 ? (
+              {filteredPayments.length === 0 ? (
                 <tr>
-                  <td colSpan={5} className="px-6 py-10 text-center text-slate-400">
-                    No payment records yet. Approve a registration first.
+                  <td colSpan={6} className="px-6 py-10 text-center text-slate-400">
+                    {payments.length === 0
+                      ? 'No payment records yet. Approve a registration first.'
+                      : 'No matching payment records found.'}
                   </td>
                 </tr>
               ) : (
-                payments.map((p) => {
+                filteredPayments.map((p) => {
                   const initials = (p.registration.fullName || 'ST')
                     .split(' ')
                     .map((n) => n[0])
@@ -160,6 +206,27 @@ export function AdminPaymentsPage() {
                       </td>
                       <td className="px-4 py-3.5 font-semibold text-slate-900 whitespace-nowrap">₹{p.courseFee.toLocaleString('en-IN')}</td>
                       <td className="px-4 py-3.5 font-mono text-xs text-slate-500 whitespace-nowrap">{p.transactionRef || '-'}</td>
+                      <td className="px-4 py-3.5 whitespace-nowrap">
+                        {p.paymentDate || p.verificationDate ? (
+                          <div>
+                            <div className="text-xs font-medium text-slate-200">
+                              {new Date((p.paymentDate || p.verificationDate)!).toLocaleDateString('en-IN', {
+                                day: '2-digit',
+                                month: 'short',
+                                year: 'numeric',
+                              })}
+                            </div>
+                            <div className="text-[11px] text-slate-500">
+                              {new Date((p.paymentDate || p.verificationDate)!).toLocaleTimeString('en-IN', {
+                                hour: '2-digit',
+                                minute: '2-digit',
+                              })}
+                            </div>
+                          </div>
+                        ) : (
+                          <span className="text-xs text-slate-500">-</span>
+                        )}
+                      </td>
                       <td className="px-4 py-3.5">
                         <StatusBadge status={p.registration.status === 'REJECTED' ? 'REJECTED' : p.status} />
                       </td>

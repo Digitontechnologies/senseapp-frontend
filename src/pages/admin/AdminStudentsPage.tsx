@@ -1,8 +1,9 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { UserCheck, History } from 'lucide-react';
 import { api, getErrorMessage } from '../../api/client';
 import { LoadingScreen, Modal, PageHeader, StatusBadge } from '../../components/ui/Common';
 import { CustomSelect } from '../../components/ui/CustomSelect';
+import { FilterBar } from '../../components/ui/FilterBar';
 import { useToast } from '../../context/ToastContext';
 
 interface StudentItem {
@@ -30,22 +31,54 @@ interface TrainerOption {
   isActive: boolean;
 }
 
+interface BatchOption {
+  id: string;
+  batchCode: string;
+  name: string;
+  status: string;
+  course: { id: string; name: string };
+}
+
 export function AdminStudentsPage() {
   const { showSuccess, showError } = useToast();
   const [students, setStudents] = useState<StudentItem[]>([]);
   const [trainers, setTrainers] = useState<TrainerOption[]>([]);
+  const [batches, setBatches] = useState<BatchOption[]>([]);
   const [loading, setLoading] = useState(true);
   const [assignTarget, setAssignTarget] = useState<StudentItem | null>(null);
   const [trainerId, setTrainerId] = useState('');
+  const [batchId, setBatchId] = useState('');
   const [note, setNote] = useState('');
   const [historyTarget, setHistoryTarget] = useState<StudentItem | null>(null);
+  const [search, setSearch] = useState('');
+  const [courseFilter, setCourseFilter] = useState('');
+  const [statusFilter, setStatusFilter] = useState('');
+
+  const courseOptions = useMemo(
+    () => Array.from(new Set(students.map((s) => s.course.name))).sort(),
+    [students]
+  );
+
+  const filteredStudents = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    return students.filter((s) => {
+      if (courseFilter && s.course.name !== courseFilter) return false;
+      if (statusFilter && s.trainingStatus !== statusFilter) return false;
+      if (q) {
+        const hay = `${s.registration.fullName} ${s.registration.email} ${s.registration.phone} ${s.studentCode} ${s.course.name} ${s.trainer?.name || ''}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+  }, [students, search, courseFilter, statusFilter]);
 
   const load = useCallback(async () => {
     setLoading(true);
     try {
-      const [sRes, tRes] = await Promise.all([api.get('/students'), api.get('/trainers')]);
+      const [sRes, tRes, bRes] = await Promise.all([api.get('/students'), api.get('/trainers'), api.get('/batches')]);
       setStudents(sRes.data.students || []);
       setTrainers(tRes.data.trainers || []);
+      setBatches(bRes.data.batches || []);
     } catch (err) {
       showError(getErrorMessage(err));
     } finally {
@@ -61,9 +94,14 @@ export function AdminStudentsPage() {
     e.preventDefault();
     if (!assignTarget || !trainerId) return;
     try {
-      await api.patch(`/students/${assignTarget.id}/assign-trainer`, { trainerId, note });
-      showSuccess('Trainer assigned and student notified with Google Meet link');
+      await api.patch(`/students/${assignTarget.id}/assign-trainer`, {
+        trainerId,
+        batchId: batchId || null,
+        note,
+      });
+      showSuccess('Trainer & batch assigned successfully');
       setAssignTarget(null);
+      setBatchId('');
       setNote('');
       load();
     } catch (err) {
@@ -90,6 +128,24 @@ export function AdminStudentsPage() {
         subtitle="Manage confirmed students, trainer allocations, and 30-day online training progress."
       />
 
+      <FilterBar
+        search={search}
+        onSearchChange={setSearch}
+        searchPlaceholder="Search name, email, trainer, ID..."
+        courseValue={courseFilter}
+        onCourseChange={setCourseFilter}
+        courses={courseOptions}
+        statusValue={statusFilter}
+        onStatusChange={setStatusFilter}
+        statusOptions={[
+          { value: '', label: 'All Statuses' },
+          { value: 'CONFIRMED', label: 'Confirmed' },
+          { value: 'ONGOING', label: 'Ongoing' },
+          { value: 'COMPLETED', label: 'Completed' },
+          { value: 'DROPPED', label: 'Dropped' },
+        ]}
+      />
+
       <div className="dark-glass-card rounded-2xl overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-sm text-left">
@@ -104,14 +160,14 @@ export function AdminStudentsPage() {
               </tr>
             </thead>
             <tbody className="divide-y divide-white/[0.06]">
-              {students.length === 0 ? (
+              {filteredStudents.length === 0 ? (
                 <tr>
                   <td colSpan={6} className="px-6 py-10 text-center text-slate-400">
-                    No confirmed students yet.
+                    {students.length === 0 ? 'No confirmed students yet.' : 'No matching students found.'}
                   </td>
                 </tr>
               ) : (
-                students.map((s) => {
+                filteredStudents.map((s) => {
                   const initials = (s.registration.fullName || 'ST')
                     .split(' ')
                     .map((n) => n[0])
@@ -134,7 +190,19 @@ export function AdminStudentsPage() {
                           </div>
                         </div>
                       </td>
-                      <td className="px-4 py-3.5 text-[13px] font-medium text-slate-800">{s.course.name}</td>
+                      <td className="px-4 py-3.5">
+                        <div className="text-[13px] font-medium text-slate-800">{s.course.name}</div>
+                        {s.confirmationDate && (
+                          <div className="text-[11px] text-slate-400 mt-0.5">
+                            Confirmed:{' '}
+                            {new Date(s.confirmationDate).toLocaleDateString('en-IN', {
+                              day: '2-digit',
+                              month: 'short',
+                              year: 'numeric',
+                            })}
+                          </div>
+                        )}
+                      </td>
                       <td className="px-4 py-3.5">
                         {s.trainer ? (
                           <div>
@@ -165,10 +233,11 @@ export function AdminStudentsPage() {
                           onClick={() => {
                             setAssignTarget(s);
                             setTrainerId(s.trainer?.id || trainers[0]?.id || '');
+                            setBatchId(s.batch?.id || '');
                           }}
-                          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#C6F432]/15 hover:bg-[#C6F432]/25 border border-[#C6F432]/30 text-[#C6F432] text-xs font-semibold transition-colors"
+                          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#C6F432]/15 hover:bg-[#C6F432]/25 border border-[#C6F432]/30 text-[#C6F432] text-xs font-semibold transition-colors cursor-pointer"
                         >
-                          <UserCheck className="w-3.5 h-3.5" /> {s.trainer ? 'Change Trainer' : 'Assign Trainer'}
+                          <UserCheck className="w-3.5 h-3.5" /> {s.trainer ? 'Trainer & Batch' : 'Assign Trainer & Batch'}
                         </button>
                         <button
                           onClick={() => setHistoryTarget(s)}
@@ -187,7 +256,7 @@ export function AdminStudentsPage() {
         </div>
       </div>
 
-      <Modal open={Boolean(assignTarget)} onClose={() => setAssignTarget(null)} title="Assign / Change Trainer">
+      <Modal open={Boolean(assignTarget)} onClose={() => setAssignTarget(null)} title="Assign Trainer & Batch">
         <form onSubmit={handleAssignTrainer} className="space-y-4">
           <div>
             <label className="block text-xs font-medium text-slate-700 mb-1">Select Trainer *</label>
@@ -197,6 +266,23 @@ export function AdminStudentsPage() {
               options={trainers
                 .filter((t) => t.isActive)
                 .map((t) => ({ value: t.id, label: t.name }))}
+            />
+          </div>
+          <div>
+            <label className="block text-xs font-medium text-slate-700 mb-1">Select Batch</label>
+            <CustomSelect
+              value={batchId}
+              onChange={setBatchId}
+              placeholder="Unassigned"
+              options={[
+                { value: '', label: 'Unassigned' },
+                ...batches
+                  .filter((b) => b.status !== 'CANCELLED')
+                  .map((b) => ({
+                    value: b.id,
+                    label: `${b.name} (${b.course.name})`,
+                  })),
+              ]}
             />
           </div>
           <div>

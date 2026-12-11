@@ -291,10 +291,21 @@ export function StatCard({
       }}
       onPointerMove={onPointerMove}
       onPointerLeave={resetTiltAndHover}
+      style={{ '--beam-rgb': tone.waveRgb } as React.CSSProperties}
       className={`dark-glass-card glass-shine kpi-popout ${tone.card} ${to ? 'cursor-pointer' : ''} h-full relative overflow-hidden rounded-[20px] p-5 flex flex-col justify-between group`}
     >
-      {/* Thin Colored Top Border Highlight */}
-      <div className={`pointer-events-none absolute top-0 left-0 right-0 h-[2px] bg-gradient-to-r ${tone.topBar}`} />
+      {/* Flowing Full-Perimeter Accent Border Light */}
+      <div
+        aria-hidden="true"
+        className="kpi-border-beam pointer-events-none absolute inset-0 rounded-[20px] p-[1.5px] overflow-hidden z-[1]"
+        style={{
+          WebkitMask: 'linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0)',
+          WebkitMaskComposite: 'xor',
+          maskComposite: 'exclude',
+        }}
+      >
+        <div className="kpi-border-beam-spinner" />
+      </div>
 
       {/* Soft Top-Left Corner Radial Spotlight Glow */}
       <div

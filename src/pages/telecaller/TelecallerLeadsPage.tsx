@@ -184,6 +184,7 @@ export function LeadsListPage({ basePath }: { basePath: '/admin' | '/telecaller'
                 <tr>
                   <th className="px-4 py-3.5 whitespace-nowrap">Student</th>
                   <th className="px-4 py-3.5 whitespace-nowrap">Course</th>
+                  <th className="px-4 py-3.5 whitespace-nowrap">Enquired On</th>
                   <th className="px-4 py-3.5 whitespace-nowrap">Source</th>
                   <th className="px-4 py-3.5 whitespace-nowrap">Status</th>
                   <th className="px-4 py-3.5 whitespace-nowrap">Next Follow-up</th>
@@ -193,7 +194,7 @@ export function LeadsListPage({ basePath }: { basePath: '/admin' | '/telecaller'
               <tbody className="divide-y divide-white/[0.06]">
                 {leads.length === 0 ? (
                   <tr>
-                    <td colSpan={6} className="px-6 py-10 text-center text-slate-400">
+                    <td colSpan={7} className="px-6 py-10 text-center text-slate-400">
                       No leads found matching your filters.
                     </td>
                   </tr>
@@ -227,6 +228,27 @@ export function LeadsListPage({ basePath }: { basePath: '/admin' | '/telecaller'
                           </div>
                         </td>
                         <td className="px-4 py-3.5 text-[13px] font-medium text-slate-700">{lead.course?.name}</td>
+                        <td className="px-4 py-3.5 whitespace-nowrap">
+                          {lead.createdAt ? (
+                            <div>
+                              <div className="text-xs font-medium text-slate-200">
+                                {new Date(lead.createdAt).toLocaleDateString('en-IN', {
+                                  day: '2-digit',
+                                  month: 'short',
+                                  year: 'numeric',
+                                })}
+                              </div>
+                              <div className="text-[11px] text-slate-500">
+                                {new Date(lead.createdAt).toLocaleTimeString('en-IN', {
+                                  hour: '2-digit',
+                                  minute: '2-digit',
+                                })}
+                              </div>
+                            </div>
+                          ) : (
+                            <span className="text-xs text-slate-500">-</span>
+                          )}
+                        </td>
                         <td className="px-4 py-3.5">
                           <span className="inline-flex items-center whitespace-nowrap px-2.5 py-0.5 rounded-md text-[11px] font-medium bg-white/[0.05] border border-white/[0.08] text-slate-300">
                             {lead.source}

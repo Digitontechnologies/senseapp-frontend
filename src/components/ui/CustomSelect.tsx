@@ -45,7 +45,7 @@ export function CustomSelect({
     if (!triggerRef.current) return;
     const rect = triggerRef.current.getBoundingClientRect();
     const spaceBelow = window.innerHeight - rect.bottom;
-    const estimatedMenuHeight = Math.min(options.length * 36 + 12, 248);
+    const estimatedMenuHeight = Math.min(options.length * 34 + 12, 380);
     const openUp = spaceBelow < estimatedMenuHeight && rect.top > estimatedMenuHeight;
     setCoords({
       top: openUp ? rect.top - 6 : rect.bottom + 6,
@@ -137,7 +137,7 @@ export function CustomSelect({
                   transform: coords.openUp ? 'translateY(-100%)' : undefined,
                   zIndex: 9999,
                 }}
-                className={`max-h-60 overflow-y-auto rounded-xl p-1.5 border backdrop-blur-xl ${
+                className={`max-h-[min(380px,calc(100vh-120px))] overflow-y-auto rounded-xl p-1.5 border backdrop-blur-xl [scrollbar-width:thin] [scrollbar-color:rgba(198,244,50,0.35)_transparent] ${
                   isLightMode
                     ? 'bg-white/95 border-slate-200 shadow-[0_14px_34px_rgba(15,23,42,0.12)] text-slate-800'
                     : 'bg-[#161B21]/95 border-white/[0.12] shadow-[0_18px_44px_rgba(0,0,0,0.65)] text-slate-200'

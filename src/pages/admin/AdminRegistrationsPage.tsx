@@ -1,7 +1,8 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Download, RefreshCw, Mail, CheckCircle2, XCircle, Eye, Trash2 } from 'lucide-react';
 import { api, API_BASE_URL, getErrorMessage, resolveAssetUrl } from '../../api/client';
 import { LoadingScreen, Modal, PageHeader, StatusBadge } from '../../components/ui/Common';
+import { FilterBar } from '../../components/ui/FilterBar';
 import { useToast } from '../../context/ToastContext';
 import { useAutoRefresh } from '../../hooks/useAutoRefresh';
 
@@ -43,6 +44,27 @@ export function AdminRegistrationsPage() {
   const [processing, setProcessing] = useState(false);
   const [deleteTarget, setDeleteTarget] = useState<RegistrationItem | null>(null);
   const [deleting, setDeleting] = useState(false);
+  const [search, setSearch] = useState('');
+  const [courseFilter, setCourseFilter] = useState('');
+  const [statusFilter, setStatusFilter] = useState('');
+
+  const courseOptions = useMemo(
+    () => Array.from(new Set(registrations.map((r) => r.course.name))).sort(),
+    [registrations]
+  );
+
+  const filteredRegistrations = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    return registrations.filter((r) => {
+      if (courseFilter && r.course.name !== courseFilter) return false;
+      if (statusFilter && r.status !== statusFilter) return false;
+      if (q) {
+        const hay = `${r.fullName} ${r.email} ${r.phone} ${r.collegeName} ${r.registrationCode} ${r.course.name}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+  }, [registrations, search, courseFilter, statusFilter]);
 
   const load = useCallback(
     async (silent = false) => {
@@ -144,6 +166,24 @@ export function AdminRegistrationsPage() {
         subtitle="Review student registrations, approve enrollments, and manage automated PDF Offer Letters."
       />
 
+      <FilterBar
+        search={search}
+        onSearchChange={setSearch}
+        searchPlaceholder="Search name, email, phone, college..."
+        courseValue={courseFilter}
+        onCourseChange={setCourseFilter}
+        courses={courseOptions}
+        statusValue={statusFilter}
+        onStatusChange={setStatusFilter}
+        statusOptions={[
+          { value: '', label: 'All Statuses' },
+          { value: 'PENDING_APPROVAL', label: 'Pending Approval' },
+          { value: 'APPROVED', label: 'Approved' },
+          { value: 'REJECTED', label: 'Rejected' },
+          { value: 'MORE_INFO_REQUIRED', label: 'More Info Required' },
+        ]}
+      />
+
       <div className="dark-glass-card rounded-2xl overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-sm text-left">
@@ -158,14 +198,14 @@ export function AdminRegistrationsPage() {
               </tr>
             </thead>
             <tbody className="divide-y divide-white/[0.06]">
-              {registrations.length === 0 ? (
+              {filteredRegistrations.length === 0 ? (
                 <tr>
                   <td colSpan={6} className="px-6 py-10 text-center text-slate-400">
-                    No registrations submitted yet.
+                    {registrations.length === 0 ? 'No registrations submitted yet.' : 'No matching registrations found.'}
                   </td>
                 </tr>
               ) : (
-                registrations.map((reg) => {
+                filteredRegistrations.map((reg) => {
                   const initials = (reg.fullName || 'ST')
                     .split(' ')
                     .map((n) => n[0])
@@ -191,6 +231,18 @@ export function AdminRegistrationsPage() {
                       <td className="px-4 py-3.5">
                         <div className="text-[13px] font-medium text-slate-800">{reg.course.name}</div>
                         <div className="text-xs text-slate-500">Fee Snapshot: ₹{reg.feeSnapshot.toLocaleString('en-IN')}</div>
+                        {reg.submittedAt && (
+                          <div className="text-[11px] text-slate-400 mt-0.5">
+                            Submitted:{' '}
+                            {new Date(reg.submittedAt).toLocaleString('en-IN', {
+                              day: '2-digit',
+                              month: 'short',
+                              year: 'numeric',
+                              hour: '2-digit',
+                              minute: '2-digit',
+                            })}
+                          </div>
+                        )}
                       </td>
                       <td className="px-4 py-3.5">
                         <StatusBadge status={reg.status} />

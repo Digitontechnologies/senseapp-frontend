@@ -1,9 +1,10 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Plus, UserPlus, Trash2 } from 'lucide-react';
 import { api, getErrorMessage } from '../../api/client';
 import { Course } from '../../types';
 import { LoadingScreen, Modal, PageHeader, StatusBadge } from '../../components/ui/Common';
 import { CustomSelect } from '../../components/ui/CustomSelect';
+import { FilterBar } from '../../components/ui/FilterBar';
 import { useToast } from '../../context/ToastContext';
 
 interface BatchItem {
@@ -33,6 +34,7 @@ interface TrainerOption {
 interface StudentOption {
   id: string;
   studentCode: string;
+  trainingStatus?: string;
   batch?: { id: string } | null;
   registration: { fullName: string };
 }
@@ -47,6 +49,28 @@ export function AdminBatchesPage() {
   const [createOpen, setCreateOpen] = useState(false);
   const [manageBatch, setManageBatch] = useState<BatchItem | null>(null);
   const [selectedStudentId, setSelectedStudentId] = useState('');
+  const [search, setSearch] = useState('');
+  const [courseFilter, setCourseFilter] = useState('');
+  const [statusFilter, setStatusFilter] = useState('');
+
+  const courseOptions = useMemo(
+    () => Array.from(new Set([...courses.map((c) => c.name), ...batches.map((b) => b.course.name)])).sort(),
+    [courses, batches]
+  );
+
+  const filteredBatches = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    return batches.filter((b) => {
+      if (courseFilter && b.course.name !== courseFilter) return false;
+      if (statusFilter && b.status !== statusFilter) return false;
+      if (q) {
+        const studentNames = b.students.map((s) => `${s.registration.fullName} ${s.registration.email}`).join(' ');
+        const hay = `${b.name} ${b.batchCode} ${b.course.name} ${b.trainer.name} ${studentNames}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+  }, [batches, search, courseFilter, statusFilter]);
 
   const [form, setForm] = useState({
     name: '',
@@ -156,6 +180,24 @@ export function AdminBatchesPage() {
         }
       />
 
+      <FilterBar
+        search={search}
+        onSearchChange={setSearch}
+        searchPlaceholder="Search batch, trainer, course, student..."
+        courseValue={courseFilter}
+        onCourseChange={setCourseFilter}
+        courses={courseOptions}
+        statusValue={statusFilter}
+        onStatusChange={setStatusFilter}
+        statusOptions={[
+          { value: '', label: 'All Statuses' },
+          { value: 'UPCOMING', label: 'Upcoming' },
+          { value: 'ACTIVE', label: 'Active' },
+          { value: 'COMPLETED', label: 'Completed' },
+          { value: 'CANCELLED', label: 'Cancelled' },
+        ]}
+      />
+
       <div className="dark-glass-card rounded-2xl overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-sm text-left">
@@ -170,14 +212,14 @@ export function AdminBatchesPage() {
               </tr>
             </thead>
             <tbody className="divide-y divide-white/[0.06]">
-              {batches.length === 0 ? (
+              {filteredBatches.length === 0 ? (
                 <tr>
                   <td colSpan={6} className="px-6 py-10 text-center text-slate-400">
-                    No batches created yet.
+                    {batches.length === 0 ? 'No batches created yet.' : 'No matching batches found.'}
                   </td>
                 </tr>
               ) : (
-                batches.map((b) => {
+                filteredBatches.map((b) => {
                   const trainerInitials = (b.trainer.name || 'TR')
                     .split(' ')
                     .map((n) => n[0])
@@ -328,7 +370,12 @@ export function AdminBatchesPage() {
                 options={[
                   { value: '', label: 'Select confirmed student to add...' },
                   ...students
-                    .filter((s) => s.batch?.id !== manageBatch.id)
+                    .filter(
+                      (s) =>
+                        s.batch?.id !== manageBatch.id &&
+                        s.trainingStatus !== 'COMPLETED' &&
+                        s.trainingStatus !== 'DROPPED'
+                    )
                     .map((s) => ({
                       value: s.id,
                       label: `${s.studentCode} — ${s.registration.fullName}`,

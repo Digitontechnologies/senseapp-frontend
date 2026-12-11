@@ -448,3 +448,77 @@
   color: #475569;
   border-color: #cbd5e1;
 }
+
+/* Flowing Full-Perimeter Border Light on KPI Cards */
+@keyframes kpiBorderSpin {
+  from {
+    transform: translate(-50%, -50%) rotate(0deg);
+  }
+  to {
+    transform: translate(-50%, -50%) rotate(360deg);
+  }
+}
+
+.kpi-border-beam {
+  opacity: 0.75;
+  transition: opacity 300ms ease;
+}
+
+.kpi-popout:hover .kpi-border-beam {
+  opacity: 1;
+}
+
+.kpi-border-beam-spinner {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 220%;
+  aspect-ratio: 1 / 1;
+  background: conic-gradient(
+    from 0deg,
+    transparent 0deg,
+    transparent 230deg,
+    rgba(var(--beam-rgb, 198, 244, 50), 0.25) 265deg,
+    rgba(var(--beam-rgb, 198, 244, 50), 0.95) 315deg,
+    rgba(255, 255, 255, 0.85) 338deg,
+    rgba(var(--beam-rgb, 198, 244, 50), 0.25) 360deg
+  );
+  animation: kpiBorderSpin 4.2s linear infinite;
+}
+
+@keyframes donutRingSpin {
+  0% {
+    transform: translate(-50%, -50%) rotate(0deg);
+  }
+  100% {
+    transform: translate(-50%, -50%) rotate(360deg);
+  }
+}
+
+.donut-beam-spinner {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 145%;
+  aspect-ratio: 1 / 1;
+  background: conic-gradient(
+    from 0deg,
+    #2dd4bf 0deg,
+    #4ade80 55deg,
+    #c6f432 115deg,
+    #fbbf24 170deg,
+    #fb7185 225deg,
+    #ec4899 280deg,
+    #a855f7 325deg,
+    #2dd4bf 360deg
+  );
+  animation: donutRingSpin 6s linear infinite;
+  will-change: transform;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kpi-border-beam-spinner,
+  .donut-beam-spinner {
+    animation: none !important;
+  }
+}

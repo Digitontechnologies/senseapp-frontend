@@ -9,6 +9,7 @@ import {
   IndianRupee,
   TrendingUp,
   ShieldCheck,
+  GraduationCap,
 } from 'lucide-react';
 import {
   ResponsiveContainer,
@@ -31,6 +32,7 @@ import { useToast } from '../../context/ToastContext';
 import { useAutoRefresh } from '../../hooks/useAutoRefresh';
 
 const CHART_COLORS = ['#C6F432', '#38BDF8', '#E6FF7A', '#A78BFA', '#34D399', '#8A949E'];
+const DONUT_COLORS = ['#A855F7', '#FB7185', '#F59E0B', '#EC4899', '#8B5CF6', '#F97316'];
 
 interface TooltipPayloadEntry {
   name?: string;
@@ -89,6 +91,7 @@ interface AdminDashboardData {
     totalRevenue: number;
     activeBatches: number;
     totalTrainers: number;
+    totalCompletedStudents: number;
     certificatesIssued: number;
   };
   charts: {
@@ -156,7 +159,7 @@ export function AdminDashboardPage() {
     return raw.map((item, idx) => ({
       label: item.name,
       value: item.count,
-      color: CHART_COLORS[idx % CHART_COLORS.length],
+      color: DONUT_COLORS[idx % DONUT_COLORS.length],
     }));
   }, [data]);
 
@@ -260,15 +263,15 @@ export function AdminDashboardPage() {
           icon={<IndianRupee className="w-5 h-5" />}
         />
         <StatCard
-          to="/admin/trainers"
-          label="Total Trainers"
-          numericValue={kpis.totalTrainers}
-          badgeText="✓ Active"
+          to="/admin/students"
+          label="Total Completed Students"
+          numericValue={kpis.totalCompletedStudents}
+          badgeText="✓ Completed"
           colorTone="orange"
-          sub="Active internship mentors"
+          sub="Training completed students"
           subIcon={<CheckCircle2 className="w-3.5 h-3.5" />}
           delay={0.16}
-          icon={<Users className="w-5 h-5" />}
+          icon={<GraduationCap className="w-5 h-5" />}
         />
       </LiquidCardGrid>
 
@@ -563,7 +566,7 @@ export function AdminDashboardPage() {
             segments={charts.leadConversion.map((item, i) => ({
               label: item.status,
               value: item.count,
-              color: CHART_COLORS[i % CHART_COLORS.length],
+              color: DONUT_COLORS[i % DONUT_COLORS.length],
             }))}
             size={156}
             strokeWidth={16}
@@ -578,7 +581,7 @@ export function AdminDashboardPage() {
             segments={charts.paymentStatus.map((item, i) => ({
               label: item.status,
               value: item.count,
-              color: CHART_COLORS[i % CHART_COLORS.length],
+              color: DONUT_COLORS[i % DONUT_COLORS.length],
             }))}
             size={156}
             strokeWidth={16}
